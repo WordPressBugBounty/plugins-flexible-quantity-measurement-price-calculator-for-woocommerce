@@ -28,9 +28,12 @@ class TemplatePageSaver implements Hookable
         }
         $selection_category = \sanitize_text_field(\wp_unslash($_POST['fq_selection_category']));
         $selections = \array_filter(\wc_clean(\wp_unslash($_POST['fq_selections'] ?? [])), 'is_numeric');
-        $raw_settings = ['fq' => \wc_clean(\wp_unslash($_POST['fq']))];
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Validate tier_basis before wc_clean can normalize an invalid value.
+        $submitted_fq = \wp_unslash($_POST['fq']);
+        $raw_settings = ['fq' => \wc_clean($submitted_fq)];
+        $raw_settings['fq'] = $this->resolve_pricing_table_tier_basis($post_id, $submitted_fq, $raw_settings['fq']);
         $container = new TemplatePersistentContainer($post_id);
-        $container->set(Settings::SETTINGS_META_KEY, $raw_settings);
+        $container->set(Settings::SETTINGS_META_KEY, \wp_slash($raw_settings));
         $container->set(Settings::SETTINGS_META_KEY . '_hash', md5(\wp_json_encode($raw_settings)));
         $container->set(self::SELECTION_CATEGORY_META_KEY, $selection_category);
         $container->delete('product_id');
@@ -42,6 +45,38 @@ class TemplatePageSaver implements Hookable
         }
         // This is needed to correctly display the product prices after template price setting changes
         $this->clear_affected_product_transients($selection_category, $selections);
+    }
+    /**
+     * @param array<string, mixed> $submitted_fq
+     * @param array<string, mixed> $settings
+     *
+     * @return array<string, mixed>
+     */
+    private function resolve_pricing_table_tier_basis(int $post_id, array $submitted_fq, array $settings): array
+    {
+        $submitted_pricing_table = $submitted_fq['pricing_table'] ?? [];
+        $has_submitted_tier_basis = is_array($submitted_pricing_table) && array_key_exists('tier_basis', $submitted_pricing_table);
+        if ($has_submitted_tier_basis) {
+            $submitted_tier_basis = $submitted_pricing_table['tier_basis'];
+            $is_valid = is_string($submitted_tier_basis) && in_array($submitted_tier_basis, [Settings::PRICING_TABLE_TIER_BASIS_PER_ITEM, Settings::PRICING_TABLE_TIER_BASIS_PER_CART_LINE], \true);
+            if ($is_valid) {
+                return $settings;
+            }
+            if (is_array($settings['pricing_table'] ?? null)) {
+                unset($settings['pricing_table']['tier_basis']);
+            }
+            return $settings;
+        }
+        if (!is_array($settings['pricing_table'] ?? null)) {
+            return $settings;
+        }
+        $saved_settings = \get_post_meta($post_id, Settings::SETTINGS_META_KEY, \true);
+        $saved_fq = is_array($saved_settings) && is_array($saved_settings['fq'] ?? null) ? $saved_settings['fq'] : [];
+        $saved_tier_basis = $saved_fq['pricing_table']['tier_basis'] ?? null;
+        if (in_array($saved_tier_basis, [Settings::PRICING_TABLE_TIER_BASIS_PER_ITEM, Settings::PRICING_TABLE_TIER_BASIS_PER_CART_LINE], \true)) {
+            $settings['pricing_table'] += ['tier_basis' => $saved_tier_basis];
+        }
+        return $settings;
     }
     private function get_selection_meta_key_by_category(string $selection_category): string
     {

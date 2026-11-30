@@ -20,6 +20,8 @@ class Settings
      * Default volume measurement unit
      */
     const DEFAULT_VOLUME = 'ml';
+    const PRICING_TABLE_TIER_BASIS_PER_ITEM = 'per_item';
+    const PRICING_TABLE_TIER_BASIS_PER_CART_LINE = 'per_cart_line';
     const SETTINGS_META_KEY = 'flexible_quantity_settings';
     /**
      * @var WC_Product the product these settings are associated with (optional)
@@ -293,6 +295,15 @@ class Settings
     {
         $settings = $this->get_settings();
         return isset($settings['fq']['pricing_table']['enable']) && 'yes' === $settings['fq']['pricing_table']['enable'];
+    }
+    public function get_pricing_table_tier_basis(): ?string
+    {
+        $settings = $this->get_settings();
+        $tier_basis = $settings['fq']['pricing_table']['tier_basis'] ?? null;
+        if (in_array($tier_basis, [self::PRICING_TABLE_TIER_BASIS_PER_ITEM, self::PRICING_TABLE_TIER_BASIS_PER_CART_LINE], \true)) {
+            return $tier_basis;
+        }
+        return null;
     }
     protected function get_settings_pricing_rules()
     {

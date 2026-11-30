@@ -2,20 +2,12 @@
 
 namespace WDFQVendorFree\WPDesk\Library\PluginUpdateReminder;
 
-use WDFQVendorFree\WPDesk\PluginBuilder\Plugin\Hookable;
-class SiteHealthReminder implements Reminder, Hookable
+class SiteHealthReminder implements Reminder
 {
     private ReminderData $reminder_data;
     public function create_reminder(ReminderData $reminder_data): void
     {
         $this->reminder_data = $reminder_data;
-        $this->hooks();
-    }
-    /**
-     * @inheritDoc
-     */
-    public function hooks()
-    {
         add_filter('site_status_tests', [$this, 'add_site_status_test']);
     }
     public function add_site_status_test($tests): array

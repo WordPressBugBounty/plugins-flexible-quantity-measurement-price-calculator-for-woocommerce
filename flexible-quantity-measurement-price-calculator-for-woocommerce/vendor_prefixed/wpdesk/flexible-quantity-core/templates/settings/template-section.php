@@ -5,7 +5,7 @@ namespace WDFQVendorFree;
 /**
  * Template for template section in settings page.
  *
- * @var SettingsBag $settings
+ * @var \WPDesk\Library\FlexibleQuantityCore\Collections\SettingsBag<string, mixed> $settings
  * @var Translate $translate
  * @var Renderer $renderer
  * @var bool $is_locked
@@ -59,7 +59,7 @@ $renderer->output_render('settings/dimensions/dimensions', ['settings' => $setti
 	<div class="product-panel-item fcm-pricing-panel fq-hidden-panels">
 
 		<?php 
-$renderer->output_render('settings/pricing-table/pricing-table', ['settings' => $settings->bag('fq')->bag('pricing_table'), 'is_locked' => $is_locked, 'translate' => $translate, 'renderer' => $renderer, 'current_currency' => $current_currency, 'measurement_step' => $measurement_step]);
+$renderer->output_render('settings/pricing-table/pricing-table', ['settings' => $settings->bag('fq')->bag('pricing_table'), 'calculate_inventory' => $settings->bag('fq')->getString('calculate_inventory'), 'is_locked' => $is_locked, 'translate' => $translate, 'renderer' => $renderer, 'current_currency' => $current_currency, 'measurement_step' => $measurement_step]);
 ?>
 
 	</div>

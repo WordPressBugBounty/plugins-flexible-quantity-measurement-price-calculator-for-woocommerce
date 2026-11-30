@@ -4,17 +4,12 @@ namespace WDFQVendorFree\WPDesk\Library\PluginUpdateReminder;
 
 use WDFQVendorFree\WPDesk\Notice\Notice;
 use WDFQVendorFree\WPDesk\Notice\PermanentDismissibleNotice;
-use WDFQVendorFree\WPDesk\PluginBuilder\Plugin\Hookable;
-class NoticeReminder implements Reminder, Hookable
+class NoticeReminder implements Reminder
 {
     private ReminderData $reminder_data;
     public function create_reminder(ReminderData $reminder_data): void
     {
         $this->reminder_data = $reminder_data;
-        $this->hooks();
-    }
-    public function hooks()
-    {
         add_filter('wpdesk_plugin_update_reminders', [$this, 'register_reminder_data']);
         add_action('admin_notices', [$this, 'maybe_display_aggregated_notice']);
     }

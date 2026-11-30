@@ -3,20 +3,12 @@
 namespace WDFQVendorFree\WPDesk\Library\PluginUpdateReminder;
 
 use WDFQVendorFree\WPDesk\Notice\Notice;
-use WDFQVendorFree\WPDesk\PluginBuilder\Plugin\Hookable;
-class PluginsListReminder implements Reminder, Hookable
+class PluginsListReminder implements Reminder
 {
     private ReminderData $reminder_data;
     public function create_reminder(ReminderData $reminder_data): void
     {
         $this->reminder_data = $reminder_data;
-        $this->hooks();
-    }
-    /**
-     * @inheritDoc
-     */
-    public function hooks()
-    {
         add_action('after_plugin_row_' . $this->reminder_data->get_plugin_file(), [$this, 'display_remainder_in_table_row'], 1, 3);
     }
     public function display_remainder_in_table_row($plugin_file, $plugin_data, $status)

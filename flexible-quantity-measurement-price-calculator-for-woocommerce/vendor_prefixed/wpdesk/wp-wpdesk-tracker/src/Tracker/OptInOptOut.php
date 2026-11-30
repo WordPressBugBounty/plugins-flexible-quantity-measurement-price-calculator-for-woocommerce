@@ -2,8 +2,6 @@
 
 namespace WDFQVendorFree\WPDesk\Tracker;
 
-use WDFQVendorFree\WPDesk\PluginBuilder\Plugin\HookableCollection;
-use WDFQVendorFree\WPDesk\PluginBuilder\Plugin\HookableParent;
 class OptInOptOut implements HookableCollection
 {
     use HookableParent;

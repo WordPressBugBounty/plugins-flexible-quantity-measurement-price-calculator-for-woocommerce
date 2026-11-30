@@ -2,7 +2,6 @@
 
 namespace WDFQVendorFree\WPDesk\Tracker;
 
-use WDFQVendorFree\WPDesk\PluginBuilder\Plugin\Hookable;
 /**
  * Can enqueue assets.
  */

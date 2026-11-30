@@ -46,6 +46,6 @@ class ProductPageScripts implements Hookable
             return;
         }
         \wp_enqueue_script('fq-front', $this->assets_url . '/js/front.js', ['jquery'], $this->script_version);
-        \wp_localize_script('fq-front', 'fq_price_calculator_params', ['ajax_url' => \admin_url('admin-ajax.php'), 'product_id' => $product->get_id(), 'product_type' => $product->get_type(), 'nonce' => \wp_create_nonce(self::NONCE_CONTEXT)]);
+        \wp_localize_script('fq-front', 'fq_price_calculator_params', ['ajax_url' => \admin_url('admin-ajax.php'), 'product_id' => $product->get_id(), 'product_type' => $product->get_type(), 'nonce' => \wp_create_nonce(self::NONCE_CONTEXT), 'quantity_in_price_event' => \true]);
     }
 }

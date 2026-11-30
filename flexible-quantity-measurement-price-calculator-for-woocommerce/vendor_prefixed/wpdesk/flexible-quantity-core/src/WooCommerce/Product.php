@@ -445,11 +445,7 @@ class Product
             }
             // calculate the price
             $price = $price * $measurement_needed->get_value($settings->get_pricing_unit());
-            // is there a minimum price to use?
-            $min_price = $product->get_meta('_fq_price_calculator_min_price');
-            if (is_numeric($min_price) && $min_price > $price) {
-                $price = $min_price;
-            }
+            $price = self::apply_minimum_price($product, $price);
         }
         /**
          * Filters if the calculated price should be rounded
@@ -472,6 +468,18 @@ class Product
          * @param string $measurement_needed_value_unit the unit of $measurement_needed_value
          */
         return apply_filters('fq_price_calculator_calculate_price', $price, $product, $measurement_needed_value, $measurement_needed_value_unit);
+    }
+    /**
+     * Apply the product minimum without changing the type of the selected price.
+     *
+     * @internal
+     * @param int|float $price
+     * @return int|float|numeric-string
+     */
+    public static function apply_minimum_price(WC_Product $product, $price)
+    {
+        $min_price = $product->get_meta('_fq_price_calculator_min_price');
+        return is_numeric($min_price) && $min_price > $price ? $min_price : $price;
     }
     /**
      * Returns the price html for the pricing rules table associated with $product.

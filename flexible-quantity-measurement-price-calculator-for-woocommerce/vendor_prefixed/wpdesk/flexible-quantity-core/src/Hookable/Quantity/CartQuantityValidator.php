@@ -61,6 +61,10 @@ class CartQuantityValidator implements Hookable
         }
         $settings = $this->settings_container->get($product);
         if (Product::pricing_calculator_enabled($product, $settings)) {
+            if ($quantity > 0 && $quantity < 1) {
+                wc_add_notice(__('Please enter a quantity greater than or equal to 1.', 'flexible-quantity-measurement-price-calculator-for-woocommerce'), 'error');
+                return \false;
+            }
             return $passed;
         }
         wc_add_notice(__('Please enter a whole-number quantity for this product.', 'flexible-quantity-measurement-price-calculator-for-woocommerce'), 'error');

@@ -697,11 +697,7 @@ class Cart implements Hookable
         }
         // calculate the price
         $price = $product->get_price('edit') * $measurement_needed->get_value($settings->get_pricing_unit());
-        // is there a minimum price to use?
-        $min_price = $product->get_meta('_fq_price_calculator_min_price');
-        if (is_numeric($min_price) && $min_price > $price) {
-            $price = $min_price;
-        }
+        $price = Product::apply_minimum_price($product, $price);
         // set the product price based on the price per unit and the total measurement
         $cart_item_data['pricing_item_meta_data']['_price'] = $price;
         // save the total measurement (length, area, volume, etc) in pricing units

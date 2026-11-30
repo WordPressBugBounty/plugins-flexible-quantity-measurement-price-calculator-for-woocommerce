@@ -4,6 +4,8 @@ namespace WDFQVendorFree\WPDesk\Library\FlexibleQuantityCore\Hookable\Prices;
 
 use WDFQVendorFree\WPDesk\PluginBuilder\Plugin\Hookable;
 use WDFQVendorFree\WPDesk\Library\FlexibleQuantityCore\WooCommerce\Measurement;
+use WDFQVendorFree\WPDesk\Library\FlexibleQuantityCore\WooCommerce\Product;
+use WDFQVendorFree\WPDesk\Library\FlexibleQuantityCore\Services\Calculator\PriceCalculator;
 use WDFQVendorFree\WPDesk\Library\FlexibleQuantityCore\Services\SettingsContainer;
 use WC_Cart;
 /**
@@ -136,7 +138,7 @@ class PriceModifier implements Hookable
         if ($has_price_calculated !== \true) {
             $price = $settings->get_price();
         }
-        if (!$settings->is_pricing_inventory_enabled() || !$this->inside_calulate_totals) {
+        if ($settings->get_pricing_table_tier_basis() === null && !$settings->is_pricing_inventory_enabled() || !$this->inside_calulate_totals) {
             return $price;
         }
         $quantity = (int) $product->get_meta('quantity', \true);
@@ -147,16 +149,16 @@ class PriceModifier implements Hookable
         if ($measurement_needed === 0) {
             return $price;
         }
-        $total_quantity = $quantity * $measurement_needed;
-        $measurement = new Measurement($settings->get_pricing_unit(), $total_quantity);
-        $rule_price = $settings->get_pricing_rules_price($measurement);
-        if ($rule_price <= 0) {
+        $price_calculator = new PriceCalculator($settings);
+        $table_price = $price_calculator->calculate_pricing_table_item_price(new Measurement($settings->get_pricing_unit(), $measurement_needed), $quantity);
+        if ($table_price === null) {
             return $price;
         }
+        $table_price = (float) Product::apply_minimum_price($product, $table_price);
         // keep the price added by other plugins on top of the pricing table price.
         $base_price = $product->get_meta(self::BASE_PRICE_META, \true);
         $other_plugin_fee = is_numeric($base_price) ? (float) $price - (float) $base_price : 0.0;
-        return (float) $rule_price * $measurement_needed + $other_plugin_fee;
+        return $table_price + $other_plugin_fee;
     }
     public function woocommerce_before_calculate_totals($cart)
     {

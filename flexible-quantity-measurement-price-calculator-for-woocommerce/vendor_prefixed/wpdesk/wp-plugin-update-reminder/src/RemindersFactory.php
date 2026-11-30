@@ -2,7 +2,7 @@
 
 namespace WDFQVendorFree\WPDesk\Library\PluginUpdateReminder;
 
-use WDFQVendorFree\WPDesk\PluginBuilder\Plugin\Hookable;
+use WDFQVendorFree\WPDesk\Library\PluginUpdateReminder\Plugin\Hookable;
 class RemindersFactory implements Hookable
 {
     public const REMINDERS = [PluginsListReminder::class, SiteHealthReminder::class, NoticeReminder::class];

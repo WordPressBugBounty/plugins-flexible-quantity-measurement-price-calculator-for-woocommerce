@@ -14,6 +14,7 @@ use WDFQVendorFree\WPDesk\Library\FlexibleQuantityCore\Services\Validator\InRang
 use WDFQVendorFree\WPDesk\Library\FlexibleQuantityCore\Services\Validator\PositiveNumberValidator;
 use WDFQVendorFree\WPDesk\Library\FlexibleQuantityCore\WooCommerce\Settings;
 use WDFQVendorFree\WPDesk\Library\FlexibleQuantityCore\WooCommerce\Measurement;
+use WDFQVendorFree\WPDesk\Library\FlexibleQuantityCore\WooCommerce\Product;
 class CalculatorPriceAjax implements Hookable
 {
     /**
@@ -64,6 +65,11 @@ class CalculatorPriceAjax implements Hookable
         $measurement = $measurement_calculator->calculate($measurements);
         $price_calculator = new PriceCalculator($settings);
         $price = $price_calculator->calculate($measurement, (float) $product->get_price());
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- Reject non-scalars before unslashing and converting to an integer.
+        $posted_quantity = $_POST['quantity'] ?? null;
+        $quantity = is_scalar($posted_quantity) ? max(1, (int) \absint(\wp_unslash($posted_quantity))) : 1;
+        $price = $price_calculator->calculate_pricing_table_item_price($measurement, $quantity) ?? $price;
+        $price = (float) Product::apply_minimum_price($product, $price);
         $product->set_price($price);
         $this->price_modifier->unhooks();
         $price_html = \wc_price(\wc_get_price_to_display($product));

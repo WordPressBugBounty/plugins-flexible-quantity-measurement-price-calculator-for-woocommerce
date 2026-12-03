@@ -17,6 +17,9 @@ class TemplatePageSaver implements Hookable
     }
     public function save(int $post_id, \WP_Post $post): void
     {
+        if (!\current_user_can('manage_woocommerce') || !\current_user_can('edit_post', $post_id)) {
+            return;
+        }
         if (!isset($_POST[self::NONCE_NAME], $_POST['fq_selection_category'], $_POST['fq']) || !is_array($_POST['fq'])) {
             return;
         }

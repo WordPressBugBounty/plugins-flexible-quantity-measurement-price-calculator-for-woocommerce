@@ -21,7 +21,7 @@ echo \esc_attr($measurement_name);
 ?>">
 		<?php 
 if ($measurement->get_unit_label()) {
-    echo \wp_kses_post(\sprintf('%1$s (%2$s)', $measurement->get_label(), \__($measurement->get_unit_label(), 'flexible-quantity-measurement-price-calculator-for-woocommerce')));
+    echo \wp_kses_post(\sprintf('%1$s (%2$s)', $measurement->get_label(), \translate($measurement->get_unit_label(), 'flexible-quantity-measurement-price-calculator-for-woocommerce')));
 } else {
     echo \wp_kses_post($measurement->get_label());
 }

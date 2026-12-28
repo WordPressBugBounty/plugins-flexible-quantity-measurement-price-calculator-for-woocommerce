@@ -1,9 +1,9 @@
 <?php return array(
     'root' => array(
         'name' => 'wpdesk/flexible-quantity-measurement-price-calculator-for-woocommerce-measurement-price-calculator-for-woocommerce',
-        'pretty_version' => '2.4.5',
-        'version' => '2.4.5.0',
-        'reference' => 'd1c78dd37657774df16a0341993615644dd3a3b8',
+        'pretty_version' => '2.4.6',
+        'version' => '2.4.6.0',
+        'reference' => '7ae0cfd9d5c80552f28f2e7ef55bfc68ff37119d',
         'type' => 'library',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -29,9 +29,9 @@
             'dev_requirement' => false,
         ),
         'wpdesk/flexible-quantity-measurement-price-calculator-for-woocommerce-measurement-price-calculator-for-woocommerce' => array(
-            'pretty_version' => '2.4.5',
-            'version' => '2.4.5.0',
-            'reference' => 'd1c78dd37657774df16a0341993615644dd3a3b8',
+            'pretty_version' => '2.4.6',
+            'version' => '2.4.6.0',
+            'reference' => '7ae0cfd9d5c80552f28f2e7ef55bfc68ff37119d',
             'type' => 'library',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

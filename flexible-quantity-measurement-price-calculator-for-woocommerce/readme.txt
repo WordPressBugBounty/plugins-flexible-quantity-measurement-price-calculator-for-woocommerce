@@ -6,7 +6,7 @@ Tags: unit of measure, quantity increment, measurement price, price calculator, 
 Requires at least: 5.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.4.5
+Stable tag: 2.4.6
 License: GPLv3 or later
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -340,6 +340,9 @@ Currently, we focus on better compatibility with [Flexible Invoices](https://wor
 48. Set the sale price, increment, and quantity limits for a product sold by the item.
 
 == Changelog ==
+
+= 2.4.6 - 2026-12-21 =
+* Fixed sanitization of user-entered quantity measurement values.
 
 = 2.4.5 - 2026-12-07 =
 * Added support for WooCommerce 11.4

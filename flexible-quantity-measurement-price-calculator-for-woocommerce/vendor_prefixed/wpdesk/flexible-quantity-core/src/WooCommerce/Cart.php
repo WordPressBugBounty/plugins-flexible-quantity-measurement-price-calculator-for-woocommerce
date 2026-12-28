@@ -235,20 +235,33 @@ class Cart implements Hookable
             if (isset($_REQUEST[$measurement->get_name() . '_needed'])) {
                 // phpcs:ignore WordPress.Security.NonceVerification.Recommended
                 $has_request_measurements = \true;
-                $sanitized_value = sanitize_text_field(wp_unslash($_REQUEST[$measurement->get_name() . '_needed']));
-                // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-                $value = str_replace(get_option('woocommerce_price_decimal_sep'), '.', $sanitized_value);
+                $raw_value = wp_unslash($_REQUEST[$measurement->get_name() . '_needed']);
+                // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Validate the complete value below before sanitizing it.
+                $value = is_scalar($raw_value) ? str_replace(get_option('woocommerce_price_decimal_sep'), '.', (string) $raw_value) : null;
             } elseif (isset($cart_item_data['pricing_item_meta_data'][$measurement->get_name()])) {
                 $value = $cart_item_data['pricing_item_meta_data'][$measurement->get_name()];
             }
+            // Validate the entire input before using or storing it. A float cast alone
+            // accepts a numeric prefix followed by arbitrary markup.
+            if (!is_scalar($value) || !preg_match('/^(?:\d+(?:\.\d*)?|\.\d+|\d+\s+\d+\/\d+|\d+\/\d+)$/D', trim((string) $value))) {
+                unset($cart_item_data['pricing_item_meta_data'][$measurement->get_name()]);
+                continue;
+            }
+            $normalized_input = trim((string) $value);
             $value = abs((float) Measurement::convert_to_float($value));
             if ($value > 0) {
                 $this->measurements_needed[$measurement->get_name()] = ['value' => $value, 'unit' => $measurement->get_unit(), 'common_unit' => $measurement->get_unit_common()];
             }
             if (isset($_POST[$measurement->get_name() . '_needed'])) {
                 // phpcs:ignore WordPress.Security.NonceVerification.Missing
-                $measurement_needed = wc_clean(wp_unslash($_POST[$measurement->get_name() . '_needed']));
-                // phpcs:ignore WordPress.Security.NonceVerification.Missing
+                $measurement_needed = wp_unslash($_POST[$measurement->get_name() . '_needed']);
+                // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Compare against the validated value before sanitizing it.
+                $normalized_post = is_scalar($measurement_needed) ? str_replace(get_option('woocommerce_price_decimal_sep'), '.', (string) $measurement_needed) : '';
+                if (trim($normalized_post) !== $normalized_input) {
+                    unset($this->measurements_needed[$measurement->get_name()], $cart_item_data['pricing_item_meta_data'][$measurement->get_name()]);
+                    continue;
+                }
+                $measurement_needed = wc_clean($measurement_needed);
                 // if a user entered a float value without a 0 before the decimal dot, add the zero to ensure consistency
                 if (Helper::str_starts_with($measurement_needed, '.')) {
                     $measurement_needed = 0 . $measurement_needed;
@@ -843,7 +856,7 @@ class Cart implements Hookable
                         }
                     }
                 }
-                $label = $measurement->get_unit_label() ? sprintf('%1$s (%2$s)', $measurement->get_label(), __($measurement->get_unit_label(), 'flexible-quantity-measurement-price-calculator-for-woocommerce')) : $measurement->get_label();
+                $label = $measurement->get_unit_label() ? sprintf('%1$s (%2$s)', $measurement->get_label(), translate($measurement->get_unit_label(), 'flexible-quantity-measurement-price-calculator-for-woocommerce')) : $measurement->get_label();
                 $new_cart_item_data[$label] = $cart_item_data[$measurement_name];
             }
         }
@@ -857,7 +870,7 @@ class Cart implements Hookable
             // phpcs:ignore Squiz.PHP.DisallowMultipleAssignments.FoundInControlStructure
             $product_measurement->set_unit($settings->get_pricing_unit());
             $product_measurement->set_value($cart_item_data['_measurement_needed']);
-            $total_amount_text = apply_filters('fq_price_calculator_total_amount_text', $product_measurement->get_unit_label() ? sprintf(__('Total %1$s (%2$s)', 'flexible-quantity-measurement-price-calculator-for-woocommerce'), $product_measurement->get_label(), __($product_measurement->get_unit_label(), 'flexible-quantity-measurement-price-calculator-for-woocommerce')) : sprintf(__('Total %s', 'flexible-quantity-measurement-price-calculator-for-woocommerce'), $product_measurement->get_label()), $item);
+            $total_amount_text = apply_filters('fq_price_calculator_total_amount_text', $product_measurement->get_unit_label() ? sprintf(__('Total %1$s (%2$s)', 'flexible-quantity-measurement-price-calculator-for-woocommerce'), $product_measurement->get_label(), translate($product_measurement->get_unit_label(), 'flexible-quantity-measurement-price-calculator-for-woocommerce')) : sprintf(__('Total %s', 'flexible-quantity-measurement-price-calculator-for-woocommerce'), $product_measurement->get_label()), $item);
             if (isset($cart_item_data['_measurement_needed_overage'])) {
                 $overage_amount_text = apply_filters('fq_price_calculator_overage_amount_text', $product_measurement->get_unit_label() ? sprintf(__('Overage %1$s (%2$s)', 'flexible-quantity-measurement-price-calculator-for-woocommerce'), $product_measurement->get_label(), $product_measurement->get_unit_label()) : sprintf(__('Overage %s', 'flexible-quantity-measurement-price-calculator-for-woocommerce'), $product_measurement->get_label()), $item);
                 $new_cart_item_data[$overage_amount_text] = $cart_item_data['_measurement_needed_overage'];

@@ -69,7 +69,7 @@ class ProductPage implements Hookable
         // get the first measurement.
         [$measurement] = $measurements;
         $product_measurement->set_common_unit($measurement->get_unit_common());
-        $total_amount_text = apply_filters('fq_price_calculator_total_amount_text', $product_measurement->get_unit_label() ? sprintf(__('Total %1$s (%2$s)', 'flexible-quantity-measurement-price-calculator-for-woocommerce'), $product_measurement->get_label(), __($product_measurement->get_unit_label(), 'flexible-quantity-measurement-price-calculator-for-woocommerce')) : sprintf(__('Total %s', 'flexible-quantity-measurement-price-calculator-for-woocommerce'), $product_measurement->get_label()), $product);
+        $total_amount_text = apply_filters('fq_price_calculator_total_amount_text', $product_measurement->get_unit_label() ? sprintf(__('Total %1$s (%2$s)', 'flexible-quantity-measurement-price-calculator-for-woocommerce'), $product_measurement->get_label(), translate($product_measurement->get_unit_label(), 'flexible-quantity-measurement-price-calculator-for-woocommerce')) : sprintf(__('Total %s', 'flexible-quantity-measurement-price-calculator-for-woocommerce'), $product_measurement->get_label()), $product);
         return $this->renderer->render('single-product/price-calculator', ['product' => $product, 'total_amount_text' => $total_amount_text, 'product_measurement' => $product_measurement, 'settings' => $settings, 'measurements' => $measurements, 'controller' => $this]);
     }
     public function render_single_measurement_field(Measurement $measurement, Settings $settings): void
